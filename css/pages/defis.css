@@ -1,0 +1,234 @@
+/* ══════════════════════════════════════════════════════════════════════
+   Les défis (D381) : la page Défis (semaine, succès, coffres) et la tuile
+   de l'accueil. Le même dessin que EcranDefis.swift : des cartes givrées,
+   l'or pour ce qui rapporte, l'accent pour ce qui avance.
+   ══════════════════════════════════════════════════════════════════════ */
+
+.df-page { gap: 18px; padding-top: 10px; }
+.df-rangee { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.df-titre { font-size: 20px; font-weight: 600; color: var(--texte); }
+.df-tete { display: grid; gap: 4px; }
+.df-bonus { color: var(--or); font-weight: 600; font-size: 13px; margin: 4px 0 0; }
+
+/* La tuile de l'accueil */
+.tuile-defis { flex-direction: row; align-items: center; gap: 14px; min-height: 0; padding: 14px 16px; background: var(--surface-carte); }
+.tuile-defis .df-pastille { width: 46px; height: 46px; border-radius: 13px; }
+.tuile-defis .df-pastille svg { width: 22px; height: 22px; }
+.df-tuile-corps { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.df-tuile-l { font-size: 17px; font-weight: 600; color: var(--texte); }
+.df-tuile-d { font-size: 12px; color: var(--texte2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.df-compte { font-size: 12px; font-weight: 700; color: #000; padding: 2px 7px; border-radius: var(--r-pilule); background: var(--or); }
+
+/* Un défi */
+.df-defi { display: grid; gap: 8px; }
+.df-genre { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--texte3); }
+.df-difficulte { font-size: 12px; font-weight: 600; color: var(--texte2); padding: 2px 8px; border-radius: var(--r-pilule); background: var(--puce); }
+.df-difficulte[data-d="2"] { color: var(--or); }
+.df-nom { font-size: 16px; font-weight: 600; color: var(--texte); }
+.df-coche { color: var(--gain); font-weight: 700; }
+.df-detail { font-size: 13px; color: var(--texte2); line-height: 1.4; }
+.df-barre { inline-size: 100%; block-size: 5px; accent-color: var(--c1, var(--accent)); }
+.df-defi.fait .df-barre { accent-color: var(--gain); }
+.df-avancement { font-size: 13px; color: var(--texte); }
+.df-recompense { font-size: 12px; color: var(--texte2); text-align: right; }
+
+/* Les trois */
+.df-trois { display: flex; align-items: center; gap: 14px; }
+.df-trois-piece { inline-size: 72px; flex: none; }
+.df-trois-corps { display: grid; gap: 3px; min-width: 0; }
+.df-trois-corps b { font-size: 15px; color: var(--texte); }
+.df-trois-p { display: flex; gap: 6px; align-items: baseline; font-size: 13px; color: var(--texte2); }
+
+/* Le classement */
+.df-classement { list-style: none; margin: 0; padding: 0; display: grid; }
+.df-classement li { display: flex; align-items: baseline; gap: 10px; padding: 9px 0; }
+.df-classement li + li { border-top: 1px solid var(--filet); }
+.df-classement li.moi .df-pseudo { font-weight: 700; }
+.df-rang { inline-size: 22px; font-weight: 700; font-size: 13px; color: var(--texte2); }
+.df-rang.or { color: var(--or); }
+.df-pseudo { flex: 1; font-size: 15px; color: var(--texte); }
+.df-l-detail { font-size: 12px; color: var(--texte2); }
+.df-plus { margin-top: 4px; font-size: 13px; font-weight: 600; }
+
+/* Les duels */
+.df-duels { gap: 10px; }
+.df-duel { display: grid; gap: 6px; }
+.df-statut { font-size: 12px; font-weight: 600; color: var(--texte2); }
+.df-statut.a-repondre { color: var(--accent); }
+.df-lignes { margin: 0; display: grid; gap: 4px; }
+.df-lignes div { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+.df-lignes dt { color: var(--texte2); }
+.df-lignes dd { margin: 0; color: var(--texte); }
+.df-geste { min-block-size: 40px; border-radius: var(--r-pilule); background: var(--puce); font-weight: 600; font-size: 14px; color: var(--texte); }
+.df-geste:disabled { opacity: 0.5; }
+
+/* Les succès */
+.df-prestige b { display: block; font-size: 30px; font-weight: 300; color: var(--or); }
+.df-prestige .df-droite { text-align: right; }
+.df-prestige .df-droite b { font-size: 20px; font-weight: 600; color: var(--texte); }
+.df-categorie > summary, .df-famille > summary { cursor: pointer; list-style: none; }
+.df-categorie > summary::-webkit-details-marker, .df-famille > summary::-webkit-details-marker { display: none; }
+.df-categorie > summary b { font-size: 16px; color: var(--texte); }
+.df-familles { gap: 10px; margin-top: 10px; }
+.df-famille > summary { display: grid; gap: 4px; }
+.df-famille > summary b { font-size: 14px; color: var(--texte); }
+.df-prochain { font-size: 11px; color: var(--texte3); }
+.df-liste { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 6px; }
+.df-succes { display: flex; align-items: center; gap: 10px; }
+.df-point { inline-size: 12px; block-size: 12px; border-radius: 50%; flex: none; background: var(--puce); }
+.df-succes.obtenu .df-point { background: var(--c1); }
+.df-s-corps { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.df-s-corps b { font-size: 13px; font-weight: 400; color: var(--texte2); }
+.df-succes.obtenu .df-s-corps b { font-weight: 600; color: var(--texte); }
+.df-s-corps small { font-size: 11px; color: var(--texte3); }
+.df-palier { font-size: 11px; font-weight: 600; color: var(--c1); }
+
+/* Les coffres */
+.df-coffre { display: flex; align-items: center; gap: 14px; }
+.df-coffre-i { inline-size: 44px; display: grid; place-items: center; }
+.df-coffre-i svg { inline-size: 28px; block-size: 28px; }
+.df-c-commun { --coffre: #C9CDD3; }
+.df-c-rare { --coffre: #7FB2EC; }
+.df-c-epique { --coffre: #B4A6FF; }
+.df-coffre-i { color: var(--coffre); }
+.df-ouvrir { padding: 7px 14px; border-radius: var(--r-pilule); font-weight: 600; font-size: 14px; color: #000; background: var(--coffre); }
+.df-ouvert-p { inline-size: 50px; flex: none; }
+
+/* Ce qu'un coffre a donné */
+.df-revele { justify-items: center; text-align: center; gap: 12px; padding: 8px 0 12px; }
+.df-revele-t { font-size: 12px; font-weight: 700; letter-spacing: 0.1em; color: var(--texte3); }
+.df-revele-p { display: block; inline-size: min(220px, 70vw); margin-inline: auto; animation: cz-entree 0.6s var(--courbe-graphite, ease-out) both; }
+.df-revele-n { font-size: 24px; font-weight: 600; color: var(--texte); }
+.df-revele-prestige { font-size: 48px; font-weight: 300; color: var(--or); }
+/* GRD-84 (Co1-1) : la barre des chances d'un coffre ; les trois pièces de la révélation. */
+.df-chances { display: grid; gap: 6px; margin-top: 10px; }
+.df-chances-barre { display: flex; block-size: 8px; border-radius: 4px; overflow: hidden; }
+.df-chances-barre i { display: block; }
+.df-chances-l { display: flex; flex-wrap: wrap; gap: 6px; }
+.df-chances-l span { font-size: 10px; font-weight: 600; color: var(--c); border: 1px solid var(--c); border-radius: 99px; padding: 1px 6px; white-space: nowrap; }
+.df-revele-trois { display: flex; align-items: flex-end; justify-content: center; gap: 12px; }
+.df-revele-une { display: grid; justify-items: center; gap: 6px; inline-size: 84px; animation: cz-entree 0.6s var(--courbe-graphite, ease-out) both; }
+.df-revele-une.haute { inline-size: 112px; }
+.df-revele-une b { font-size: 12px; max-inline-size: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .df-revele-p, .df-revele-une { animation: none; } }
+
+/* D403 (1.19.21) : la page Objectifs, un seul tableau de buts (épinglés, semaine, succès proches). */
+.df-epingler { margin-top: 4px; }
+.df-centre { text-align: center; }
+.ob-succes { display: grid; gap: 8px; }
+.ob-succes .df-barre { accent-color: var(--c1); }
+.ob-aussi { margin-top: 4px; }
+.ob-note { margin-top: 18px; }
+.ob-vide { display: grid; justify-items: center; gap: 12px; text-align: center; padding: 24px 12px 0; }
+.ob-vide-pin { width: 64px; height: 64px; border-radius: 50%; border: 1.5px dashed var(--filet2); display: grid; place-items: center; color: var(--texte2); }
+.ob-vide-pin svg { width: 22px; }
+.ob-vide-titre { font-size: 22px; font-weight: 700; }
+.ob-vide-texte { font-size: 15px; color: var(--texte2); line-height: 1.5; }
+.ob-vide-boutons { margin-top: 12px; width: 100%; max-width: 320px; display: grid; gap: 10px; }
+
+/* D479 : l'ouverture d'un coffre (OuvertureCoffreVue.swift) : le halo de la couleur du palier, la secousse, l'éclat.
+   Le JS (defis.js, jouerOuverture) règle --c0 (l'ancienne couleur), --c1 (la nouvelle), --fondu et --lumiere. */
+.df-ouverture { --c0: #C9CDD3; --c1: #C9CDD3; --fondu: 100%; --lumiere: 0.2;
+  --c: color-mix(in oklab, var(--c0), var(--c1) var(--fondu));
+  display: grid; justify-items: center; gap: 18px; padding: 8px 0 16px; cursor: pointer; user-select: none; -webkit-user-select: none; }
+.df-ouv-scene { position: relative; display: grid; place-items: center; inline-size: min(300px, 80vw); block-size: min(300px, 80vw); }
+.df-ouv-scene > * { grid-area: 1 / 1; }
+.df-ouv-halo { inline-size: 100%; block-size: 100%; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--c) calc(var(--lumiere) * 75%), transparent) 0%, transparent 68%);
+  transform: scale(calc(1 + var(--lumiere) * 0.25)); }
+.df-ouv-anneau { inline-size: 70%; block-size: 70%; border-radius: 50%; border: 4px solid var(--c); opacity: 0; }
+.df-ouv-coffre { inline-size: 42%; color: color-mix(in oklab, var(--c), white calc(15% + var(--lumiere) * 25%));
+  filter: drop-shadow(0 0 calc(10px + var(--lumiere) * 26px) color-mix(in oklab, var(--c) calc(var(--lumiere) * 90%), transparent)); will-change: transform; }
+.df-ouv-coffre svg { display: block; inline-size: 100%; block-size: auto; }
+.df-ouv-eclair { inline-size: 80%; block-size: 80%; border-radius: 50%; background: white; filter: blur(36px); opacity: 0; pointer-events: none; }
+.df-ouv-passer { min-block-size: 1.2em; }
+
+/* GRD-85 : les bonus (Bo4-1 : le plafond en barres, une rangée par famille ; Bo5-1 : le bon et son compte à rebours) */
+.bn-plafond { display: grid; gap: 6px; }
+.bn-ligne { display: grid; grid-template-columns: 78px 1fr auto; gap: 8px; align-items: center; font-size: var(--t-micro); font-weight: var(--g-titre); }
+.bn-barres { display: flex; gap: 3px; }
+.bn-barres i { flex: 1; block-size: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); }
+.bn-famille { display: grid; gap: 8px; }
+.bn-tete { display: flex; justify-content: space-between; align-items: baseline; }
+.bn-rangee { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 4px; }
+.bn-carte { flex: none; inline-size: 116px; scroll-snap-align: start; display: grid; gap: 6px; text-align: start; padding: 10px; border-radius: 14px;
+  background: var(--feuille, rgba(255, 255, 255, 0.05)); border: 0; border-top: 3px solid var(--rc); color: inherit; font: inherit; cursor: pointer; }
+.bn-carte b { font-size: var(--t-corps); }
+.bn-carte.bn-coupe { opacity: .45; }
+.bn-bas { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.bn-bas small { color: var(--texte2); font-size: var(--t-micro); }
+.bn-bas em { font-style: normal; font-weight: 800; }
+.bn-i { inline-size: 32px; block-size: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--rc); color: #fff; }
+.bn-bon { border-radius: 16px; background: #F3F1EA; color: #1B1B1F; padding: 18px; display: grid; gap: 6px; margin-bottom: 14px; }
+.bn-bon-haut { display: flex; justify-content: space-between; align-items: center; }
+.bn-bon-r { font: 800 11px ui-monospace, Menlo, monospace; letter-spacing: 0.1em; color: var(--rc); }
+.bn-bon-nom { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
+.bn-bon-court { color: #555; font-size: 13px; }
+.bn-bon-detail { margin: 0; color: #444; font-size: 13px; line-height: 1.4; }
+.bn-bon-pied { display: flex; justify-content: space-between; align-items: baseline; border-top: 2px dashed #C9C6BB; margin: 6px -18px 0; padding: 10px 18px 0;
+  font: 600 11px ui-monospace, Menlo, monospace; color: #777; }
+.bn-bon-pied b { font: 800 22px ui-monospace, Menlo, monospace; color: #D9480F; }
+.bn-refus { color: #FF8A65; font-size: var(--t-petit, 13px); }
+.bn-i svg { inline-size: 18px; block-size: 18px; }
+
+/* GRD-85 : les événements (Ev3-1) */
+.ev-bandeau { display: flex; align-items: center; gap: 12px; inline-size: 100%; text-align: start; border: 0; color: inherit; font: inherit; cursor: pointer; padding: 14px; }
+.ev-i { inline-size: 38px; block-size: 38px; border-radius: 11px; display: grid; place-items: center; background: rgba(255, 255, 255, 0.08); font-size: 18px; }
+.ev-ouvrir { margin-inline-start: auto; padding: 5px 10px; border-radius: 99px; background: var(--accent); color: #09090B; font-size: var(--t-micro); font-weight: 800; }
+.ev-tete { position: relative; overflow: hidden; block-size: 120px; border-radius: 18px; padding: 16px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end;
+  background: linear-gradient(#0B1A2A, #09090B); margin-block-end: 14px; container-type: size; }
+.ev-tete b { font-size: 22px; font-weight: 800; position: relative; } .ev-tete small { color: var(--texte2); position: relative; }
+.ev-tete i { position: absolute; top: -6%; left: var(--x); inline-size: 3px; block-size: 3px; border-radius: 50%; background: #fff; opacity: 0.7; animation: cz-neige var(--d) linear var(--r) infinite; }
+.ev-grille { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-block-end: 14px; }
+.ev-case { aspect-ratio: 1; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: 13px; background: rgba(255, 255, 255, 0.06); color: var(--texte2); position: relative; }
+.ev-case.jour { background: #E3C46B; color: #09090B; font-weight: 800; animation: bo-pulse-ev 1.8s ease-in-out infinite; }
+.ev-case.ratee { background: rgba(255, 255, 255, 0.03); color: #55555C; text-decoration: line-through; font-weight: 500; }
+.ev-case.ouverte { background: color-mix(in srgb, var(--rc) 15%, transparent); border: 1px solid color-mix(in srgb, var(--rc) 50%, transparent); }
+.ev-case.ouverte span { font-size: 8px; font-weight: 700; color: var(--rc); text-align: center; padding: 2px; line-height: 1.1; }
+.ev-case.ouverte small { position: absolute; top: 2px; left: 4px; font-size: 8px; color: var(--texte2); }
+@keyframes bo-pulse-ev { 50% { box-shadow: 0 0 12px #E3C46B; } }
+.ev-ouverture { display: grid; place-items: center; gap: 18px; min-block-size: 320px; }
+.ev-boite { inline-size: 140px; block-size: 140px; border-radius: 26px; display: grid; place-items: center; font: 900 60px Georgia, serif; color: #F0D58E;
+  background: linear-gradient(#D7334A, #7A1424); animation: ev-tremble 0.35s ease-in-out infinite; }
+.ev-ouverture.fin .ev-boite { animation: none; transform: scale(1.1); }
+.ev-ouverture b { font-size: 22px; font-weight: 800; text-align: center; }
+@keyframes ev-tremble { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { .ev-tete i, .ev-case.jour, .ev-boite { animation: none; } }
+
+/* GRD-85 : un bonus trouvé dans un coffre */
+.df-revele-bonus { font-size: var(--t-petit, 13px); font-weight: 600; color: var(--or, #E8B54A); text-align: center; }
+
+/* GRD-90 : les Millésimes (Mi3-1) */
+.mi-carte { display: flex; flex-direction: column; gap: 14px; padding: 16px; }
+.mi-tete { display: flex; justify-content: space-between; align-items: baseline; }
+.mi-tete b { font-size: 20px; }
+.mi-tete small, .mi-billet small { color: var(--texte3, #86868F); font-size: 13px; }
+.mi-an { display: flex; gap: 6px; }
+.mi-an i { flex: 1; min-height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; font: 700 11px/1 inherit; font-style: normal; color: #86868F; background: rgba(255,255,255,.03); }
+.mi-an i.gagne { background: rgba(255,111,181,.18); color: #FF6FB5; }
+.mi-an i.rate { text-decoration: line-through; color: #55555c; }
+.mi-an i.encours { background: #FF6FB5; color: #09090B; animation: mi-bat 2s ease-in-out infinite; }
+@keyframes mi-bat { 50% { opacity: .55; } }
+.mi-billet { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px; border-radius: 18px; background: linear-gradient(135deg, #2b1a2e, #140f1a); border: 1px solid rgba(255,111,181,.3); }
+.mi-billet-g { display: flex; flex-direction: column; gap: 6px; }
+.mi-tag { align-self: flex-start; font: 700 10px/1 inherit; letter-spacing: .06em; padding: 4px 7px; border-radius: 6px; background: rgba(255,111,181,.16); color: #FF6FB5; }
+.mi-nom { font-size: 24px; font-weight: 800; }
+.mi-rebours { font-weight: 800; font-variant-numeric: tabular-nums; }
+.mi-piece { width: 66px; height: 88px; border-radius: 12px; background: linear-gradient(150deg, #3a2a48, #1a1424); border: 1.5px solid #FF6FB5; animation: mi-tourne 6s linear infinite; flex-shrink: 0; }
+@keyframes mi-tourne { to { transform: rotateY(360deg); } }
+.mi-defis { display: flex; flex-direction: column; background: rgba(255,255,255,.04); border-radius: 14px; }
+.mi-defi { display: flex; flex-direction: column; gap: 6px; padding: 11px 14px; }
+.mi-defi + .mi-defi { border-top: 1px solid rgba(255,255,255,.07); }
+.mi-defi-l { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; font-size: 14px; }
+.mi-defi-l small { color: #9A9AA3; font-weight: 500; font-variant-numeric: tabular-nums; }
+.mi-barre { height: 8px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
+.mi-barre i { display: block; height: 100%; border-radius: 4px; background: #E3C46B; }
+.mi-barre i.ok { background: #5BE0A2; }
+.mi-rec { color: #FF6FB5; font-weight: 600; font-size: 13px; }
+.mi-gagne { color: #5BE0A2; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .mi-piece, .mi-an i.encours { animation: none; } }
+
+.mi-vitrine { display: flex; gap: 8px; overflow-x: auto; }
+.mi-trophee { flex: 0 0 84px; height: 74px; border-radius: 12px; background: rgba(255,111,181,.12); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 4px; text-align: center; font-size: 11px; font-weight: 600; }
+.mi-trophee i { width: 18px; height: 18px; background: #FF6FB5; border-radius: 50%; }
+.mi-trophee.carte i { border-radius: 3px; width: 14px; }

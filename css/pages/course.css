@@ -1,0 +1,455 @@
+/* ══════════════════════════════════════════════════════════════════════
+   Course (D445) : le pilote, rouler ici, les séries, les résultats.
+   Sobre : les chronos en chiffres, l'accent pour le meilleur tour et « toi ».
+   ══════════════════════════════════════════════════════════════════════ */
+.co-page { gap: 14px; padding-top: 8px; }
+.co-pilote { display: flex; gap: 14px; align-items: center; }
+.co-niveau { display: grid; justify-items: center; min-width: 56px; }
+.co-niveau .chiffres { font-size: 30px; font-weight: 700; color: var(--texte); line-height: 1; }
+.co-pilote-corps { display: grid; gap: 6px; flex: 1; min-width: 0; }
+.co-licence { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--filet); }
+.co-section, .co-serie, .co-journee { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+.co-tours { display: flex; flex-wrap: wrap; gap: 6px 10px; font-size: 14px; color: var(--texte2); }
+.co-meilleur { color: #2bd96b; font-weight: 650; } /* D493 : ton meilleur tour en vert, le meilleur de tous en mauve */
+.co-meilleur.co-mauve { color: #b45cff; }
+.co-serie-tete { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.co-disc { font-size: 12px; font-weight: 600; color: var(--texte2); padding: 2px 8px; border-radius: var(--r-pilule); background: var(--puce); white-space: nowrap; }
+.co-manche, .co-classe { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--texte); }
+.co-manche span:first-child, .co-classe span:first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.co-manche .aide { white-space: nowrap; }
+.co-manche-trace { flex: 0 0 28px; height: 28px; align-self: center; } /* D498 : la vignette du calendrier */
+.co-manche-trace .tc-vignette { width: 28px; height: 28px; display: block; }
+.co-classement { display: grid; gap: 4px; padding-top: 8px; border-top: 1px solid var(--filet); }
+.co-moi { color: var(--texte); font-weight: 700; } /* D485 : « toi » en blanc (les secteurs gardent le vert F1) */
+.co-finale { font-weight: 650; color: var(--accent); }
+.co-refus { color: var(--alerte); }
+/* Les pilules dans une carte : elles défilent dans la carte, sans déborder sur la gouttière de la page. */
+.co-page .carte .filtres { margin: 0; padding: 2px 0; }
+/* D446 : l'écurie (une ligne : nom et détail à gauche, le bouton à droite). */
+.co-ecurie-ligne { display: flex; align-items: center; gap: 8px; }
+.co-ecurie-corps { flex: 1; min-width: 0; }
+.co-ecurie-corps .aide { overflow-wrap: anywhere; }
+
+/* D446 : cinq onglets tiennent sans défiler à 390 px (« Rouler » n'est plus coupé au premier affichage). */
+.co-page .segment:not(.defilant) button { font-size: 13px; padding-inline: 4px; min-width: 0; white-space: nowrap; }
+
+/* D452 : la session en direct (les chiffres en grand, le dernier tour souligné), et les gestes d'un véhicule à amener. */
+.co-chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.co-chiffres > div { display: grid; justify-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; background: var(--puce); min-width: 0; }
+.co-chiffres .chiffres { font-size: 22px; font-weight: 700; color: var(--texte); line-height: 1.1; white-space: nowrap; }
+.co-vif { color: var(--accent); }
+.co-dernier { text-decoration: underline; text-underline-offset: 3px; }
+.co-record { color: var(--accent); font-weight: 650; }
+.co-ici { color: var(--gain, var(--accent)); font-weight: 600; }
+.co-gestes { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 58%; }
+.co-gestes .petit { white-space: nowrap; }
+
+/* D452 (docs/recherches/course.md) : la chose à faire en haut ; les sessions en liste (prix, tours estimés) ;
+   le direct à quatre chiffres ; les podiums lisibles ; les records. */
+.co-pret { color: var(--gain, var(--accent)); }
+.co-jour { font-weight: 500; }
+.co-sessions { display: grid; gap: 6px; }
+.co-session { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border: 1px solid transparent; border-radius: 12px;
+  background: var(--puce); color: var(--texte); text-align: left; font: inherit; cursor: pointer; }
+.co-session[aria-checked="true"] { border-color: var(--accent); background: var(--puce2, var(--puce)); }
+.co-session-corps { display: grid; gap: 1px; flex: 1; min-width: 0; }
+.co-session-prix { font-weight: 650; white-space: nowrap; }
+.co-chiffres-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.co-chiffres-4 .chiffres { font-size: 18px; }
+.co-place { min-width: 40px; padding: 4px 8px; border-radius: var(--r-pilule); background: var(--puce); color: var(--texte2); font-weight: 700; text-align: center; }
+.co-p1 { background: var(--or); color: #1D1C1A; }
+.co-p2 { background: #C9CDD3; color: #1D1C1A; }
+.co-p3 { background: #C98A5B; color: #1D1C1A; }
+.co-record-ligne { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+.co-fort { font-weight: 650; color: var(--texte); }
+
+/* D461 : la météo (en ce moment, les jours qui viennent), les réglages (quatre curseurs, l'avis du mécano), deux boutons qui
+   passent l'un sous l'autre quand ils ne tiennent pas côte à côte (jamais de mot coupé). */
+.co-meteo { display: grid; gap: 2px; }
+.co-mouillee .co-fort { color: var(--texte); }
+.co-avis { font-size: 14px; color: var(--texte); overflow-wrap: anywhere; }
+/* D468 : les pneus (un geste les monte), l'alerte quand ils ne vont pas avec la piste. */
+.co-pneus { display: grid; gap: 6px; }
+.co-alerte { color: var(--alerte); overflow-wrap: anywhere; }
+.co-curseurs { gap: 14px; }
+.co-curseur { display: grid; gap: 4px; padding-top: 12px; border-top: 1px solid var(--filet); }
+.co-curseur:first-child { padding-top: 0; border-top: 0; }
+.co-curseur .co-manche.aide span { flex: 0 1 auto; }
+.co-glissiere { width: 100%; accent-color: var(--accent); margin: 2px 0; }
+.co-boutons { display: flex; flex-wrap: wrap; gap: 10px; }
+.co-boutons .bouton { flex: 1 1 160px; white-space: nowrap; }
+
+/* D465 : les cartes des disciplines, un rallye (ses spéciales, les reconnaissances). */
+.co-discipline .ligne .detail { white-space: normal; }
+.co-speciales { display: flex; flex-direction: column; gap: 2px; }
+.co-speciales .co-manche span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.co-reco { display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 12px; background: var(--puce); }
+.co-reco .bouton { white-space: nowrap; }
+.co-court { display: none; }
+@media (max-width: 360px) { .co-long { display: none; } .co-court { display: inline; } }
+
+/* D469 : le direct (la mini-carte, le chrono du tour, l'écart, les secteurs aux couleurs de la F1, les pneus, le tableau des tours). */
+.co-direct-haut { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 12px; align-items: start; }
+.co-carte { display: grid; justify-items: center; gap: 2px; }
+.co-carte svg { width: 128px; height: 128px; display: block; }
+/* D498 : le tracé dans le langage des cartes officielles (web/js/trace-circuit.js ; iPhone : TraceCircuit.swift). */
+:root { --s1: #E5484D; --s2: #3E9BFF; --s3: #E9B949; --drs: #34C76F; --trace-bord: rgba(244, 242, 238, .92); --trace-piste: #0A0A0A; }
+.tc-trace path, .tc-trace line { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.tc-bord { stroke: var(--trace-bord); }
+.tc-piste { stroke: var(--trace-piste); }
+.tc-filet { stroke: rgba(244, 242, 238, .5); }
+.tc-drs path { stroke: var(--drs); stroke-dasharray: 1.1 1.5; stroke-linecap: butt !important; }
+.tc-limite { stroke: #F4F2EE; stroke-width: 1.1; stroke-linecap: butt !important; }
+.tc-chevron { stroke: #F4F2EE; stroke-opacity: .9; }
+.tc-renvoi { stroke: rgba(244, 242, 238, .45); stroke-width: .5; }
+.tc-virage circle, .tc-virage rect { fill: #0A0A0A; stroke: #F4F2EE; stroke-width: .7; }
+.tc-virage text { fill: #F4F2EE; font-weight: 700; text-anchor: middle; dominant-baseline: central; font-family: var(--police-chiffres, inherit); font-variant-numeric: tabular-nums; }
+.tc-st circle { fill: #F4F2EE; stroke: #0A0A0A; stroke-width: .6; }
+.tc-st path { fill: none; stroke: #0A0A0A; stroke-width: .8; stroke-linecap: round; }
+.tc-mini .tc-chevron { display: none; }
+.tc-fiche { height: 340px; } .tc-fiche .co-carte { height: 100%; }
+.tc-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tc-case { display: grid; gap: 4px; justify-items: center; text-align: center; } .tc-case .co-carte svg { width: 100%; height: auto; aspect-ratio: 1; }
+.tc-legende { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; font-size: 11px; color: var(--texte2); }
+.tc-legende span { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.tc-legende i { display: inline-block; width: 12px; height: 4px; border-radius: 2px; }
+.tc-l-s1 { background: var(--s1); } .tc-l-s2 { background: var(--s2); } .tc-l-s3 { background: var(--s3); }
+.tc-l-drs { height: 8px !important; background: repeating-linear-gradient(90deg, var(--drs) 0 2px, transparent 2px 4px); }
+.tc-l-st { width: 8px !important; height: 8px !important; border-radius: 50% !important; background: #F4F2EE; }
+.tc-l-damier { width: 10px !important; height: 6px !important; border-radius: 1px !important; background: conic-gradient(#F4F2EE 25%, #0A0A0A 0 50%, #F4F2EE 0 75%, #0A0A0A 0) 0 0 / 6px 6px; }
+.tc-l-limite { width: 2px !important; height: 10px !important; background: #F4F2EE; }
+/* D498 suite : la vignette du tracé dans la liste des records (dessinée une fois : trace-circuit.js, svgVignette). */
+.ligne-vignette { flex: none; width: 44px; height: 44px; display: grid; place-items: center; }
+.tc-vignette { width: 100%; height: 100%; }
+.tc-vignette path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.co-pion { fill: var(--texte2); }
+.co-pion-moi { fill: #fff; stroke: var(--fond, #111); stroke-width: 2; } /* D485 */
+.co-osm { font-size: 9px; color: var(--texte3, var(--texte2)); }
+.co-direct-chrono { display: grid; gap: 6px; min-width: 0; }
+.co-chrono { font-size: 34px; font-weight: 700; line-height: 1.05; color: var(--texte); white-space: nowrap; }
+.co-ecart { font-size: 17px; font-weight: 700; }
+.co-e-vert { color: #2bd96b; }
+.co-e-jaune { color: #f2c230; }
+.co-secteurs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.co-secteur { display: grid; place-items: center; min-height: 26px; border-radius: 6px; background: var(--puce); color: var(--texte2);
+  font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; }
+.co-s-mauve { background: #b45cff; color: #1d1c1a; }
+.co-s-vert { background: #2bd96b; color: #1d1c1a; }
+.co-s-jaune { background: #f2c230; color: #1d1c1a; }
+.co-jauge-pneus { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.co-tableau-tours summary { cursor: pointer; padding: 6px 0; }
+.co-ligne-tour { display: grid; grid-template-columns: 28px auto minmax(0, 1fr); gap: 8px; align-items: center; padding: 3px 0; }
+.co-ligne-tour .co-secteurs { max-width: 120px; justify-self: end; width: 100%; }
+.co-ligne-tour .co-secteur { min-height: 14px; font-size: 0; }
+.co-classement .co-moi { color: var(--texte); background: var(--puce2, rgba(255,255,255,.09)); border-radius: 10px; } /* D485 */
+@media (max-width: 360px) {
+.co-direct-haut { grid-template-columns: 104px minmax(0, 1fr); }
+.co-carte svg { width: 104px; height: 104px; }
+.co-chrono { font-size: 28px; }
+}
+
+/* D477 : le détail d'une manche et d'un championnat ; le circuit pris par une manche. */
+.co-occupe { color: var(--texte); }
+.co-lien { width: 100%; background: none; border: 0; padding: 6px 0; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+.co-lien.co-ecurie-ligne { padding: 8px 0; }
+.co-ligne-detail { display: flex; flex-direction: column; gap: 2px; padding: 4px 0; border-bottom: 1px solid var(--filet, rgba(127,127,127,.15)); }
+.co-ligne-detail:last-child { border-bottom: 0; }
+.co-places svg { width: 100%; height: auto; max-height: 220px; background: var(--puce, rgba(127,127,127,.08)); border-radius: 8px; }
+.co-grille-points { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.co-grille-points table { border-collapse: collapse; font-size: 13px; white-space: nowrap; }
+.co-grille-points th, .co-grille-points td { padding: 4px 6px; text-align: right; }
+.co-grille-points th:first-child { text-align: left; max-width: 150px; overflow: hidden; text-overflow: ellipsis; position: sticky; left: 0; background: var(--carte, var(--fond)); }
+.co-grille-points tr.co-moi th, .co-grille-points tr.co-moi td { color: var(--texte); font-weight: 700; background: rgba(255,255,255,.07); } /* D485 : toi en blanc */
+
+/* D485 : la piste 1 (Graphite Chrono) avec deux pièces de la piste 3 : le planning du week-end et la courbe de l'écart. */
+.co-ancien { text-decoration: line-through; color: var(--texte3, #4E535C); }
+.co-courbe-ecart { height: 56px; margin: 4px 0 2px; }
+.co-courbe-ecart svg { width: 100%; height: 100%; display: block; }
+.co-courbe-zero { stroke: var(--filet2, rgba(255,255,255,.12)); stroke-dasharray: 3 3; }
+.co-courbe-sep { stroke: var(--filet, rgba(255,255,255,.07)); }
+.co-courbe-ligne { fill: none; stroke-width: 2; }
+.co-courbe-ligne.co-e-vert { stroke: #43D17A; } .co-courbe-ligne.co-e-jaune { stroke: #F2C94C; }
+.co-courbe-aire { stroke: none; opacity: .14; }
+.co-courbe-aire.co-e-vert { fill: #43D17A; } .co-courbe-aire.co-e-jaune { fill: #F2C94C; }
+.co-plan-bloc { position: absolute; top: var(--y, 0); left: 4px; right: 4px; height: 18px; border-radius: 6px; padding: 1px 6px; font-size: 11.5px; font-weight: 650;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; line-height: 16px; }
+
+/* ══ D485 E (Arthur, 27/11) : l'interface de course refaite, piste 1 « Graphite Chrono » (docs/maquettes/course-d485/piste-1.html) :
+   un chiffre héros par carte, des lignes séparées d'un filet, la place en pastille (or, argent, bronze), « toi » en blanc surligné,
+   des cartes qui ouvrent leur page. Rien ne se coupe à 390 px (les noms en ellipse, les chiffres jamais). ══ */
+.co-h1 { color: var(--or); } .co-h2 { color: #C9CDD3; } .co-h3 { color: #C98A5B; }
+.co-puces { display: flex; flex-wrap: wrap; gap: 8px; }
+.co-puce { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 11px; border-radius: 14px; background: var(--puce); font-size: 12px; font-weight: 600; color: var(--texte); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.co-puce-mauve { color: #B57BFF; } .co-puce-alerte { color: var(--alerte); }
+.co-pos { width: 26px; height: 26px; flex: none; border-radius: 13px; display: grid; place-items: center; font-size: 13px; font-weight: 700; background: var(--puce); color: var(--texte); }
+.co-pos.co-p1 { background: var(--or); color: #1A1406; } .co-pos.co-p2 { background: #C9CDD3; color: #15161A; } .co-pos.co-p3 { background: #C98A5B; color: #1B1008; }
+.co-pos-grand { width: 34px; height: 34px; border-radius: 17px; font-size: 15px; }
+.co-chev { color: var(--texte3); font-size: 18px; line-height: 1; flex: none; }
+.co-penalite { font-size: 13px; font-weight: 600; color: var(--alerte); }
+.co-etapes { font-variant-numeric: tabular-nums; display: grid; gap: 6px; padding: 12px; border-radius: 12px; background: var(--puce); }
+.co-resultat .co-pos { margin-right: 2px; }
+
+/* ══ Course fidèle aux maquettes (piste 1 « Graphite Chrono », docs/maquettes/course-d485/piste-1.html) : les mêmes mesures
+   que la maquette (cartes de 22, lignes de 52, la place à 84, l'heure à 50, le chrono à 64), « toi » en blanc surligné
+   (réponse d'Arthur, D485), l'accent du joueur pour le point vivant et les jauges. Rien ne se coupe à 390 px. ══ */
+.cf-page { gap: 14px; }
+.cf-page > .carte, .cf-page .carte { overflow: hidden; }
+.cf-sous { color: var(--texte2); font-size: 13px; white-space: nowrap; flex: none; }
+.cf-lib { font-size: 15px; font-weight: 600; color: var(--texte); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-aide { font-size: 13px; color: var(--texte2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-2l { white-space: normal; overflow-wrap: anywhere; }
+.cf-t2 { color: var(--texte2); }
+.cf-flex { flex: 1; min-width: 0; }
+.cf-pile { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.cf-droite { margin-left: auto; text-align: right; flex: none; align-items: flex-end; }
+.cf-chev { width: 8px; height: 13px; flex: none; stroke: var(--texte3); fill: none; stroke-width: 2; stroke-linecap: round; }
+.cf-note { font-size: 13px; color: var(--texte2); margin: -4px 4px 0; line-height: 1.4; }
+/* Les boutons de la maquette : 50 de haut, pleins ou au contour ; deux côte à côte. */
+.cf-pm { display: flex; gap: 6px; flex: none; }
+/* Les lignes d'une carte (52 de haut, un filet entre deux), la pastille, « toi » surligné. */
+.cf-lignes { display: flex; flex-direction: column; }
+.cf-ligne { display: flex; align-items: center; gap: 12px; padding: 13px 16px; min-height: 52px; border-top: 1px solid var(--filet); width: 100%; background: none; border-left: 0; border-right: 0; border-bottom: 0; color: inherit; font: inherit; text-align: left; }
+.cf-lignes > .cf-ligne:first-child, .cf-sans-filet { border-top: 0; }
+button.cf-ligne { cursor: pointer; }
+.cf-ligne-t { min-height: 44px; padding-bottom: 6px; }
+.cf-ligne-lien .cf-aide { font-size: 14px; }
+.cf-valeur { font-size: 14px; font-weight: 600; color: var(--texte2); flex: none; white-space: nowrap; }
+.cf-ecart { font-size: 13px; font-weight: 600; color: var(--texte2); flex: none; white-space: nowrap; }
+.cf-moi { background: rgba(255, 255, 255, .07); }
+.cf-moi .cf-lib, .cf-moi .cf-n, .cf-moi .cf-p { color: var(--texte); font-weight: 700; }
+.cf-lignes .cf-ligne .co-pos { flex: none; }
+.cf-lignes .cf-ligne:has(.co-pos) { padding-block: 10px; min-height: 46px; }
+
+/* 1. L'accueil (piste-1-1) : la prochaine manche en grand. */
+.cf-heros { padding: 18px 18px 16px; display: flex; flex-direction: column; }
+.cf-serie { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--texte2); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-vivant { width: 8px; height: 8px; border-radius: 4px; background: var(--accent); box-shadow: 0 0 10px var(--accent); flex: none; }
+.cf-vivant.cf-rouge { background: #FF5C5C; box-shadow: 0 0 8px #FF5C5C; }
+.cf-h2 { font-size: 24px; font-weight: 700; letter-spacing: -.03em; margin-top: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-quand { display: flex; align-items: baseline; gap: 10px; margin-top: 12px; min-width: 0; }
+.cf-heure { font-size: 50px; font-weight: 600; letter-spacing: -.05em; line-height: 1; background: linear-gradient(#fff, #8D8D96); -webkit-background-clip: text; background-clip: text; color: transparent; white-space: nowrap; flex: none; }
+.cf-jour { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-ou { display: flex; align-items: center; gap: 8px; margin: 14px 0 16px; font-size: 13px; color: var(--texte2); min-width: 0; }
+.cf-ou-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cf-coche { width: 18px; height: 18px; border-radius: 9px; background: rgba(91, 224, 162, .14); display: grid; place-items: center; flex: none; }
+.cf-coche svg { width: 10px; stroke: var(--gain); fill: none; stroke-width: 2.4; }
+.cf-coche-non { background: rgba(255, 181, 71, .14); color: var(--alerte); font-size: 11px; font-weight: 800; }
+.cf-heros > .champ { margin-bottom: 14px; }
+.cf-semaine { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cf-jourc { padding: 12px 12px 14px; border-left: 1px solid var(--filet); min-width: 0; }
+.cf-jourc:first-child { border-left: none; }
+.cf-nomj { font-size: 12px; color: var(--texte2); font-weight: 600; }
+.cf-nomj b { color: var(--texte); font-weight: 700; }
+.cf-evt { margin-top: 8px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-evt small { display: block; font-size: 12px; font-weight: 500; color: var(--texte2); overflow: hidden; text-overflow: ellipsis; }
+.cf-evt.cf-fait small { color: var(--gain); }
+.cf-evt.cf-ecurie { color: var(--texte2); }
+
+/* 2. Le direct (piste-1-2). */
+.cf-direct { display: flex; flex-direction: column; gap: 14px; }
+.cf-directh { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: -4px; }
+.cf-directh .cf-aide { flex: 0 1 auto; }
+.cf-tag { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; background: var(--puce); font-size: 12px; font-weight: 700; flex: none; }
+.cf-tag .cf-vivant { width: 6px; height: 6px; }
+.cf-chronog { text-align: center; padding: 18px 16px 8px; }
+.cf-tour { font-size: 13px; color: var(--texte2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-gros { font-size: 64px; font-weight: 600; letter-spacing: -.05em; line-height: 1.05; margin-top: 4px; white-space: nowrap; }
+.cf-delta { display: block; min-height: 23px; margin-top: 4px; font-size: 17px; font-weight: 700; }
+.cf-vert { color: #43D17A; } .cf-rouge-t { color: #FF6B6B; }
+.cf-secteurs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 14px 16px 16px; }
+.cf-zones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cf-sect { border-radius: 12px; padding: 8px 10px; background: var(--puce); min-width: 0; }
+.cf-sect i { display: block; height: 3px; border-radius: 2px; margin-bottom: 7px; background: var(--puce2); }
+/* D498 : un secteur pas encore fait porte la couleur du tracé (S1 rouge, S2 bleu, S3 ambre) ; fait, celle du chrono. */
+.cf-secteurs:not(.cf-zones) .cf-sect:not([class*="cf-s-"]):nth-child(1) i { background: var(--s1); opacity: .75; }
+.cf-secteurs:not(.cf-zones) .cf-sect:not([class*="cf-s-"]):nth-child(2) i { background: var(--s2); opacity: .75; }
+.cf-secteurs:not(.cf-zones) .cf-sect:not([class*="cf-s-"]):nth-child(3) i { background: var(--s3); opacity: .75; }
+.co-secteurs .co-secteur:not([class*="co-s-"]) { box-shadow: inset 0 -2px 0 var(--s1); }
+.co-secteurs .co-secteur:not([class*="co-s-"]):nth-child(2) { box-shadow: inset 0 -2px 0 var(--s2); }
+.co-secteurs .co-secteur:not([class*="co-s-"]):nth-child(3) { box-shadow: inset 0 -2px 0 var(--s3); }
+.cf-sect.cf-s-mauve i { background: #B57BFF; } .cf-sect.cf-s-vert i { background: #43D17A; } .cf-sect.cf-s-jaune i { background: #F2C94C; }
+.cf-sect.cf-s-perte i { background: var(--perte); }
+.cf-sect.cf-s-en i { background: linear-gradient(90deg, var(--texte2) var(--p, 50%), var(--puce2) var(--p, 50%)); }
+.cf-sect span { display: block; font-size: 11px; color: var(--texte2); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-sect b { display: block; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-penalites { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px; }
+.cf-penalites:not(:empty) { padding-bottom: 14px; margin-top: -4px; }
+.cf-duo { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 10px; }
+.cf-mini { padding: 6px; aspect-ratio: 1; display: grid; place-items: center; }
+.cf-mini .co-carte { width: 100%; height: 100%; }
+.cf-mini .co-carte svg { width: 100%; height: 100%; }
+.cf-mini .co-osm { display: none; }
+.cf-relat { display: flex; flex-direction: column; justify-content: center; }
+.cf-r { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border-top: 1px solid var(--filet); min-height: 38px; }
+.cf-relat [data-relative] > .cf-r:first-child { border-top: none; }
+.cf-p { width: 22px; font-size: 13px; font-weight: 700; color: var(--texte2); flex: none; }
+.cf-n { font-size: 14px; font-weight: 600; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cf-e { font-size: 13px; font-weight: 700; color: var(--texte2); flex: none; }
+.cf-ligne-bas { display: flex; align-items: center; gap: 12px; padding: 13px 16px; min-height: 52px; }
+.cf-ligne-bas + .cf-ligne-bas { border-top: 1px solid var(--filet); }
+.cf-ligne-bas .cf-aide { white-space: normal; }
+.cf-etapes .cf-ligne { min-height: 44px; padding-block: 10px; }
+.cf-etape-i { width: 18px; text-align: center; color: var(--texte3); flex: none; }
+.cf-etape-i.cf-fait { color: var(--gain); }
+.cf-resultat { padding: 0 4px; }
+.cf-resultat:has(.cf-fin) { display: flex; flex-direction: column; gap: 10px; padding: 0; }
+.cf-fin { display: flex; flex-direction: column; gap: 2px; padding: 0 4px; }
+.cf-repli { background: var(--surface-carte); border: 1px solid var(--bord-carte); border-radius: var(--r-carte); overflow: hidden; }
+.cf-repli > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; font-size: 14px; color: var(--texte2); }
+.cf-repli > summary::-webkit-details-marker { display: none; }
+.cf-repli .co-ligne-tour { padding-inline: 16px; }
+.cf-repli > .aide { padding: 4px 16px 14px; }
+
+/* 3 et 4. Le résultat (piste-1-3) et le championnat (piste-1-4). */
+.cf-place { display: flex; align-items: flex-end; gap: 14px; padding: 18px 18px 6px; min-width: 0; }
+.cf-place .cf-n { font-size: 84px; font-weight: 700; letter-spacing: -.06em; line-height: .85; color: var(--texte); white-space: nowrap; flex: none; }
+.cf-place .cf-n sup { font-size: 30px; letter-spacing: -.02em; vertical-align: top; position: relative; top: 4px; }
+.cf-place .cf-n-moyen { font-size: 44px; line-height: 1; }
+.cf-place .cf-pts { font-size: 15px; font-weight: 600; padding-bottom: 6px; display: flex; flex-direction: column; min-width: 0; }
+.cf-place .cf-pts small { font-size: 13px; color: var(--texte2); font-weight: 500; white-space: normal; }
+.cf-place .co-h1 { color: var(--or); } .cf-place .co-h2 { color: #C9CDD6; } .cf-place .co-h3 { color: #C98B5B; }
+.cf-place + .cf-place { padding-top: 0; }
+.cf-page .carte > .cf-place:last-child { padding-bottom: 18px; }
+.cf-chips { display: flex; gap: 8px; padding: 10px 18px 16px; flex-wrap: wrap; }
+.cf-chips-bas { padding: 14px 0 0; }
+.cf-graphe { padding: 0 12px 12px; }
+.cf-places { width: 100%; height: 96px; display: block; }
+.cf-pl-grille { stroke: rgba(255, 255, 255, .05); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.cf-pl { fill: none; stroke: rgba(255, 255, 255, .16); stroke-width: 1.6; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.cf-pl.tete { stroke: var(--or); stroke-width: 2; } .cf-pl.moi { stroke: #fff; stroke-width: 2.6; }
+.cf-pl-fin { fill: rgba(255, 255, 255, .3); } .cf-pl-fin.tete { fill: var(--or); } .cf-pl-fin.moi { fill: #fff; }
+.cf-jauge-ch { padding: 8px 18px 16px; display: flex; flex-direction: column; gap: 6px; }
+.cf-bouts { display: flex; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--texte2); font-weight: 500; }
+.cf-pts-grille { display: grid; grid-template-columns: 26px minmax(0, 1fr) repeat(var(--cols, 3), 30px) 44px; column-gap: 8px; }
+.cf-pts-tete { min-height: 34px; padding-block: 8px; }
+.cf-t { font-size: 11px; color: var(--texte2); font-weight: 600; text-align: center; }
+.cf-pts-tete .cf-t:nth-child(2) { text-align: left; }
+.cf-mpt { font-size: 13px; font-weight: 600; text-align: center; color: var(--texte2); }
+.cf-mpt.cf-top { color: var(--texte); }
+.cf-tot { font-size: 15px; font-weight: 700; text-align: right; }
+.cf-t.cf-tot { font-size: 11px; }
+
+/* 5. Le garage et l'écurie, dans la même langue. */
+.cf-solde { font-size: 50px; font-weight: 700; letter-spacing: -.05em; line-height: 1.05; margin: 8px 0 4px; white-space: nowrap; }
+.cf-gain { color: var(--gain); } .cf-perte { color: var(--perte); }
+.cf-heros .cf-jauge-ch { padding: 14px 0 0; }
+.cf-heros .cf-chips { padding: 14px 0 0; }
+@media (max-width: 360px) {
+.cf-duo { grid-template-columns: 120px minmax(0, 1fr); }
+.cf-gros { font-size: 54px; }
+.cf-heure { font-size: 42px; }
+.cf-place .cf-n { font-size: 70px; }
+}
+
+.cf-graphe.co-places svg { background: none; border-radius: 0; max-height: none; height: 96px; }
+
+/* Les gommes (Course fidèle, 1.19.57) : la pastille aux couleurs officielles (TypePneus.couleur, la même que l'iPhone). */
+.co-gomme { display: inline-block; width: 8px; height: 8px; border-radius: 4px; margin-right: 6px; vertical-align: 1px; background: transparent; }
+.co-g-tendres { background: #E8302F; } .co-g-medium { background: #F5C518; } .co-g-durs { background: #ECECEC; }
+.co-g-inter { background: #3DB54A; } .co-g-pluie { background: #2F7FD8; } .co-g-slicks { display: none; }
+.cf-lignes .co-pos-grand { width: 34px; height: 34px; border-radius: 17px; font-size: 13px; letter-spacing: -.02em; }
+.cf-page .jauge-fine { margin-top: 6px; }
+.cf-page .co-boutons { gap: 10px; }
+/* Deux boutons côte à côte dans les cartes de la piste 1 (le libellé ne se coupe pas : ils passent l'un sous l'autre sous 300 px). */
+.cf-page .co-boutons .bouton { flex: 1 1 0; min-width: 0; padding-inline: 12px; }
+@media (max-width: 330px) { .cf-page .co-boutons .bouton { flex-basis: 100%; } }
+
+/* Les vues du direct (Course fidèle, « comme l'Apple TV ») : une à la fois dans le grand cadre, des pilules dessous. */
+.cf-vues { margin: -4px 0 0; padding-inline: 0; } /* 1.19.58 : défile dans la page, sans déborder jusqu'aux bords (zone-course : 390 px) */
+.cf-vues .filtre { min-height: 32px; padding: 0 12px; font-size: 13px; }
+.cf-vue-pad { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.cf-courbe-grande { height: 140px; margin: 0; }
+.cf-carte-grande { aspect-ratio: auto; height: 340px; padding: 12px; }
+.cf-carte-grande .co-carte, .cf-carte-grande svg { width: 100%; height: 100%; }
+/* D498 : la grande carte : le tracé prend la place qui reste au-dessus de la légende. */
+.cf-carte-grande .co-carte, .tc-fiche .co-carte { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.cf-carte-grande .co-carte svg, .tc-fiche .co-carte svg { flex: 1 1 0; min-height: 0; width: 100%; height: auto; }
+.cf-voisins { display: grid; grid-template-columns: 1fr 1fr; }
+.cf-moitie { text-align: center; padding: 22px 8px; min-width: 0; }
+.cf-moitie + .cf-moitie { border-left: 1px solid var(--filet); }
+.cf-moyen { font-size: 40px; font-weight: 600; letter-spacing: -.04em; line-height: 1.1; margin: 4px 0; white-space: nowrap; }
+.cf-ligne-pneu { min-height: 44px; padding-block: 8px; }
+.cf-ligne-pneu .jauge-fine { width: 44px; flex: none; margin: 0; }
+.cf-gomme-nom { font-size: 13px; color: var(--texte2); width: 74px; flex: none; white-space: nowrap; }
+.co-g-aucune { background: var(--texte3); }
+.cf-ic { color: var(--texte); }
+.cf-ic svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* D487 (1.19.58-59) : l'écurie, docs/maquettes/ecurie-d487/ecran-1 à 15, dans la langue de course-fidele (course-ecurie.js). */
+.ek-pad { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.ek-titre { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--texte2); }
+.ek-titre > .ek-titre-d { font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--texte3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ek-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--filet); }
+.ek-stats > div { padding: 12px 14px 16px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ek-stats > div + div { border-left: 1px solid var(--filet); }
+.ek-stats b { font-size: 20px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ek-stats span { font-size: 11px; color: var(--texte2); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ek-jauges { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding-top: 14px; }
+.ek-jauge { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ek-pastilles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 5px; }
+.ek-pl { height: 26px; min-width: 0; padding: 0 3px; overflow: hidden; white-space: nowrap; border-radius: 7px; background: var(--c); color: #0b0b0e; font-size: 9px; font-weight: 800; letter-spacing: .02em; display: inline-flex; align-items: center; justify-content: center; }
+.ek-pl-vide { background: transparent; border: 1px dashed var(--filet2); }
+.ek-livree { padding: 10px 6px 4px; }
+.ek-livree svg { display: block; width: 100%; height: auto; }
+.ek-legende { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; padding: 6px 12px 14px; font-size: 11px; color: var(--texte2); }
+.ek-legende > span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+.ek-sw { width: 9px; height: 9px; border-radius: 2px; background: var(--c); display: inline-block; }
+.ek-sw-vide { background: transparent; border: 1px dashed var(--texte3); }
+.ek-la-mienne { border-color: var(--filet2); }
+.ek-droite { display: flex; flex-direction: column; align-items: flex-end; flex: none; }
+.ek-droite b { font-size: 15px; font-weight: 700; }
+.ek-droite small { font-size: 11px; color: var(--texte2); }
+.ek-tete { flex-direction: row; align-items: center; gap: 12px; padding-bottom: 0; }
+.ek-nom { font-size: 17px; }
+.ek-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.ek-tag { height: 26px; padding: 0 10px; border-radius: 13px; background: var(--puce); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap; }
+.ek-tag.ek-or { background: rgba(227, 196, 107, .16); color: var(--or); }
+.ek-grille { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.ek-trait { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ek-trait b { font-size: 13px; color: var(--texte); }
+.ek-barre { display: grid; grid-template-columns: minmax(0, 1fr) 46% 28px; align-items: center; gap: 10px; font-size: 13px; min-height: 22px; }
+.ek-barre > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--texte2); }
+.ek-barre .jauge-fine { margin: 0; }
+.ek-barre b { text-align: right; font-size: 13px; }
+/* D500 : une statistique face à la grille (valeur, rang), une statistique à viser (avant → après). */
+.ek-stat { display: grid; grid-template-columns: minmax(0, 1fr) 56px 24px 28px; align-items: center; gap: 10px; font-size: 13px; min-height: 28px; }
+.ek-stat > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ek-texte { margin: 4px 0 0; font-size: 13px; line-height: 1.4; color: var(--texte2); }
+.ek-stat .jauge-fine { margin: 0; }
+.ek-stat b { text-align: right; font-size: 13px; }
+.ek-stat .ek-rang { color: var(--texte2); font-size: 12px; }
+.ek-stat .ek-premier { color: var(--gain); }
+.ek-vise { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; min-height: 34px; padding: 0;
+  background: none; border: 0; color: var(--texte); font: inherit; font-size: 14px; text-align: left; cursor: pointer; }
+.ek-vise > span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ek-vise .ek-coche { color: var(--texte3); }
+.ek-vise[aria-pressed="true"] .ek-coche { color: var(--accent); }
+.ek-badge { flex: none; height: 24px; padding: 0 10px; border-radius: 12px; background: var(--puce); font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; white-space: nowrap; }
+.ek-badge.ek-alerte { color: var(--perte); }
+.ek-tuiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.ek-tuile { background: var(--surface-carte); border: 1px solid var(--bord-carte); border-radius: 18px; padding: 14px 12px; display: flex; flex-direction: column; gap: 4px; text-align: left; color: var(--texte); min-width: 0; }
+.ek-tuile b { font-size: 14px; font-weight: 700; }
+.ek-tuile span { font-size: 11px; color: var(--texte2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ek-pieces { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ek-piece { cursor: pointer; font: inherit; }
+.ek-piece b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ek-piece b .chiffres { font-size: 12px; font-weight: 600; color: var(--texte2); }
+.ek-pad-titre { padding: 4px 4px 0; }
+.ek-groupe { margin: 10px 0 2px; font-size: 12px; font-weight: 600; color: var(--texte2); }
+.ek-projet .cf-pile { gap: 3px; }
+.ek-feuille .co-glissiere { width: 100%; }
+.ek-montant b { font-size: 15px; color: var(--texte); }
+.ek-un { margin-top: 4px; }
+.ek-phrase { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(227, 196, 107, .1); font-size: 13px; }
+.ek-phrase .co-pos { background: rgba(227, 196, 107, .25); color: var(--or); font-size: 10px; }
+.ek-espace { height: 2px; }
+.ek-remplacer { border-top: 1px solid var(--filet); }
+.ek-publier { padding: 6px 0 0; }
+.ek-coul { width: 3px; height: 28px; border-radius: 2px; background: var(--c); flex: none; margin-left: -4px; }
+.ek-sans-bas { padding-bottom: 0; }
+.ek-emp { flex: none; height: 24px; min-width: 52px; padding: 0 8px; border-radius: 8px; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; background: var(--puce); color: var(--texte2); }
+.ek-emp-titre { background: rgba(79, 155, 232, .16); color: #4F9BE8; }
+.ek-code { flex: none; width: 34px; font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--texte); }
+.ek-badge.ek-vert { background: rgba(91, 224, 162, .14); color: var(--gain); }
+.cf-heros.ek-suite { padding-top: 0; }
+.cf-heros.ek-suite .ek-jauges { padding-top: 14px; }
